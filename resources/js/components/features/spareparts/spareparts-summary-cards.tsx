@@ -38,13 +38,17 @@ export function SparepartsSummaryCards({
     return (
         <div className="grid gap-4 md:grid-cols-3">
             {stats.map((stat) => (
-                <Card key={stat.title} className="gap-0">
-                    <CardHeader className="pb-3">
-                        <CardDescription>{stat.title}</CardDescription>
-                        <CardTitle className="text-2xl">{stat.value}</CardTitle>
+                <Card key={stat.title} className="gap-0 border-border/60 bg-card/80 shadow-none">
+                    <CardHeader className="space-y-2 pb-3">
+                        <CardDescription className="text-xs font-medium uppercase tracking-[0.2em]">
+                            {stat.title}
+                        </CardDescription>
+                        <CardTitle className="text-2xl tracking-tight">
+                            {stat.value}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm leading-6 text-muted-foreground">
                             {stat.description}
                         </p>
                     </CardContent>
