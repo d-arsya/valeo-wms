@@ -4,11 +4,21 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class ActivityLog extends Model
 {
     /** @use HasFactory<\Database\Factories\ActivityLogFactory> */
     use HasFactory;
+
+    protected static function booted()
+    {
+        static::creating(function ($log) {
+            if (empty($log->control_id)) {
+                $log->control_id = 'CTL-' . strtoupper(Str::random(8));
+            }
+        });
+    }
 
     protected $fillable = [
         'sparepart_id',

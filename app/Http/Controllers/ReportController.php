@@ -1,8 +1,8 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ReportFilterRequest;
 use App\Models\ActivityLog;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class ReportController extends Controller
@@ -10,9 +10,9 @@ class ReportController extends Controller
     /**
      * Display the reports index page.
      */
-    public function index(Request $request)
+    public function index(ReportFilterRequest $request)
     {
-        $filters = $request->only(['from', 'to', 'type', 'search', 'control_id']);
+        $filters = $request->validated();
         
         $logs = ActivityLog::with(['sparepart', 'user'])
             ->filter($filters)

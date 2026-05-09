@@ -25,8 +25,7 @@ class QrCodeController extends Controller
         );
         $writer = new Writer($renderer);
         
-        // Always generate a fresh SVG for preview
-        $qrCodeSvg = $writer->writeString($sparepart->material_number);
+        $qrCodeSvg = $writer->writeString($this->getQrContent($sparepart));
 
         return Inertia::render('labels/Show', [
             'sparepart' => $sparepart->load(['brand', 'category', 'bin.rack']),
@@ -45,7 +44,7 @@ class QrCodeController extends Controller
         );
         $writer = new Writer($renderer);
         
-        $qrCodeContent = $writer->writeString($sparepart->material_number);
+        $qrCodeContent = $writer->writeString($this->getQrContent($sparepart));
         
         $fileName = 'qr-' . $sparepart->material_number . '-' . Str::random(5) . '.svg';
         $filePath = 'qrcodes/' . $fileName;
@@ -64,5 +63,24 @@ class QrCodeController extends Controller
         ]);
 
         return back()->with('success', 'QR Code berhasil di-generate!');
+    }
+
+    /**
+     * Get the content string for the QR code (AC-2 requirement).
+     */
+    private function getQrContent(Sparepart $sparepart): string
+    {
+        $sparepart->load(['brand', 'bin.rack']);
+        
+        $location = $sparepart->bin && $sparepart->bin->rack 
+            ? "{$sparepart->bin->rack->code}-{$sparepart->bin->code}"
+            : "Unknown";
+
+        return implode("\n", [
+            "Material #: " . $sparepart->material_number,
+            "Location: " . $location,
+            "Brand: " . ($sparepart->brand->name ?? '-'),
+            "Spec: " . ($sparepart->specification ?? '-')
+        ]);
     }
 }

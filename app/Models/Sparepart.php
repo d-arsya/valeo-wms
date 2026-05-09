@@ -50,4 +50,51 @@ class Sparepart extends Model
     {
         return $this->hasMany(ActivityLog::class);
     }
+
+    /**
+     * Record a stock in transaction.
+     */
+    public function recordStockIn(array $data, ?User $user)
+    {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($data, $user) {
+            $this->update([
+                'actual_stock' => $this->actual_stock + $data['quantity'],
+                'last_po_number' => $data['po_number'],
+                'last_supplier' => $data['supplier'],
+                'last_gr_date' => $data['gr_date'],
+                'price_per_unit' => $data['price_per_unit'],
+            ]);
+
+            return $this->activityLogs()->create([
+                'user_id' => $user?->id,
+                'type' => 'IN',
+                'quantity' => $data['quantity'],
+                'remarks' => $data['remarks'] ?? null,
+                'po_number' => $data['po_number'],
+                'gr_date' => $data['gr_date'],
+                'price_per_unit' => $data['price_per_unit'],
+                'performed_at' => now(),
+            ]);
+        });
+    }
+
+    /**
+     * Record a stock out transaction.
+     */
+    public function recordStockOut(array $data)
+    {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($data) {
+            $this->update([
+                'actual_stock' => $this->actual_stock - $data['quantity'],
+            ]);
+
+            return $this->activityLogs()->create([
+                'user_id' => $data['user_id'],
+                'type' => 'OUT',
+                'quantity' => $data['quantity'],
+                'remarks' => $data['remarks'] ?? null,
+                'performed_at' => now(),
+            ]);
+        });
+    }
 }

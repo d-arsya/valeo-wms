@@ -42,32 +42,7 @@ class StockController extends Controller
      */
     public function in(StockInRequest $request, Sparepart $sparepart)
     {
-        DB::transaction(function () use ($request, $sparepart) {
-            $data = $request->validated();
-
-            // Update sparepart stock & last transaction info
-            $sparepart->update([
-                'actual_stock' => $sparepart->actual_stock + $data['quantity'],
-                'last_po_number' => $data['po_number'],
-                'last_supplier' => $data['supplier'],
-                'last_gr_date' => $data['gr_date'],
-                'price_per_unit' => $data['price_per_unit'],
-            ]);
-
-            // Create activity log
-            ActivityLog::create([
-                'sparepart_id' => $sparepart->id,
-                'user_id' => $request->user()?->id,
-                'control_id' => 'CTL-' . strtoupper(Str::random(8)),
-                'type' => 'IN',
-                'quantity' => $data['quantity'],
-                'remarks' => $data['remarks'] ?? null,
-                'po_number' => $data['po_number'],
-                'gr_date' => $data['gr_date'],
-                'price_per_unit' => $data['price_per_unit'],
-                'performed_at' => now(),
-            ]);
-        });
+        $sparepart->recordStockIn($request->validated(), $request->user());
 
         return redirect()->route('spareparts.show', $sparepart)
             ->with('success', "Successfully added {$request->quantity} units to stock.");
@@ -78,25 +53,7 @@ class StockController extends Controller
      */
     public function out(StockOutRequest $request, Sparepart $sparepart)
     {
-        DB::transaction(function () use ($request, $sparepart) {
-            $data = $request->validated();
-
-            // Update sparepart stock
-            $sparepart->update([
-                'actual_stock' => $sparepart->actual_stock - $data['quantity'],
-            ]);
-
-            // Create activity log
-            ActivityLog::create([
-                'sparepart_id' => $sparepart->id,
-                'user_id' => $data['user_id'],
-                'control_id' => 'CTL-' . strtoupper(Str::random(8)),
-                'type' => 'OUT',
-                'quantity' => $data['quantity'],
-                'remarks' => $data['remarks'] ?? null,
-                'performed_at' => now(),
-            ]);
-        });
+        $sparepart->recordStockOut($request->validated());
 
         return redirect()->route('spareparts.show', $sparepart)
             ->with('success', "Successfully removed {$request->quantity} units from stock.");
