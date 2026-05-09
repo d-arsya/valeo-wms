@@ -61,10 +61,10 @@ export default function ReportsIndex({ logs, filters }: ReportsProps) {
         <>
             <Head title="Laporan Transaksi" />
 
-            <div className="flex flex-col gap-8 p-6 md:p-10 max-w-7xl mx-auto">
+            <div className="flex flex-col gap-4 md:gap-8 p-4 md:p-10 max-w-7xl mx-auto">
                 <ReportHeader />
 
-                <div className="grid gap-8 lg:grid-cols-4 items-start">
+                <div className="grid gap-4 md:gap-8 lg:grid-cols-4 items-start">
                     <ReportFilters 
                         data={data} 
                         setData={setData} 
@@ -74,7 +74,7 @@ export default function ReportsIndex({ logs, filters }: ReportsProps) {
                         processing={processing} 
                     />
 
-                    <div className="lg:col-span-3 space-y-6">
+                    <div className="lg:col-span-3 space-y-4 md:space-y-6">
                         <ReportPreviewTable 
                             logs={logs} 
                             onReset={handleClearFilters} 

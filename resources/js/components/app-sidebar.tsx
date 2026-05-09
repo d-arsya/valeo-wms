@@ -30,17 +30,17 @@ const mainNavItems: NavItem[] = [
         icon: BarChart3,
     },
     {
-        title: 'Spareparts',
+        title: 'Suku Cadang',
         href: '/spareparts',
         icon: Warehouse,
     },
     {
-        title: 'Scanner',
+        title: 'Pemindai QR',
         href: '/scanner',
         icon: ScanLine,
     },
     {
-        title: 'Reports',
+        title: 'Laporan Stok',
         href: '/reports',
         icon: QrCode,
     },
@@ -48,12 +48,12 @@ const mainNavItems: NavItem[] = [
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
+        title: 'Repositori',
         href: 'https://github.com/laravel/react-starter-kit',
         icon: FolderGit2,
     },
     {
-        title: 'Documentation',
+        title: 'Dokumentasi',
         href: 'https://laravel.com/docs/starter-kits#react',
         icon: BookOpen,
     },

@@ -87,13 +87,13 @@ export default function Index({
                             <div>
                                 <CardTitle className="flex items-center gap-2 text-base font-semibold">
                                     <Warehouse className="size-4 text-muted-foreground" />
-                                    Sparepart list
+                                    Daftar Suku Cadang
                                 </CardTitle>
                             </div>
                             <Button asChild className="w-full gap-2 shadow-sm lg:w-auto">
                                 <Link href={spareparts.create()}>
                                     <Plus className="size-4" />
-                                    Add sparepart
+                                    Add Sparepart
                                 </Link>
                             </Button>
                         </div>
@@ -117,7 +117,7 @@ export default function Index({
                         ) : (
                             <div className="flex min-h-72 flex-col items-center justify-center gap-2 px-6 py-12 text-center">
                                 <p className="text-base font-semibold text-foreground">
-                                    No sparepart found
+                                    Data tidak ditemukan
                                 </p>
                                 <p className="max-w-md text-sm text-muted-foreground">
                                     Coba ubah kata kunci pencarian atau hapus filter untuk melihat data lainnya.

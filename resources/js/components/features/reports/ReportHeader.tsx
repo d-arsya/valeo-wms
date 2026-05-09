@@ -11,29 +11,28 @@ export function ReportHeader() {
     };
 
     return (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-card/50 backdrop-blur-sm border p-6 rounded-2xl shadow-sm">
-            <div className="space-y-1">
-                <div className="flex items-center gap-3 text-primary">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                        <FileText className="h-6 w-6" />
-                    </div>
-                    <h1 className="text-3xl font-extrabold tracking-tight">Laporan Transaksi</h1>
+        <div className="flex items-center justify-between gap-2 bg-card/50 backdrop-blur-sm border p-3 md:p-6 rounded-xl md:rounded-2xl shadow-sm">
+            <div className="flex items-center gap-2 md:gap-3 text-primary">
+                <div className="p-1.5 md:p-2 bg-primary/10 rounded-lg shrink-0">
+                    <FileText className="h-4 w-4 md:h-6 md:w-6" />
                 </div>
-                <p className="text-muted-foreground pl-11">
-                    Monitor aktivitas Stock IN dan Stock OUT dengan detail.
-                </p>
+                <div className="flex flex-col">
+                    <h1 className="text-sm md:text-3xl font-extrabold tracking-tight">Laporan Transaksi</h1>
+                    <p className="hidden md:block text-sm text-muted-foreground">
+                        Monitor aktivitas Stok Masuk dan Stok Keluar.
+                    </p>
+                </div>
             </div>
 
-            <div className="flex gap-3 pl-11 md:pl-0">
-                <Button 
-                    size="lg" 
-                    onClick={handlePlaceholderExport}
-                    className="rounded-xl h-12 px-8 font-bold shadow-md shadow-primary/20 transition-all hover:scale-[1.02] active:scale-95"
-                >
-                    <Download className="mr-2 h-5 w-5" />
-                    Export ke PDF
-                </Button>
-            </div>
+            <Button 
+                size="sm"
+                onClick={handlePlaceholderExport}
+                className="h-8 md:h-12 px-3 md:px-8 text-[10px] md:text-sm font-bold shadow-md shadow-primary/20 rounded-lg md:rounded-xl shrink-0"
+            >
+                <Download className="mr-1 md:mr-2 h-3 w-3 md:h-5 md:w-5" />
+                <span className="hidden sm:inline">Export</span>
+                <span className="inline sm:hidden">PDF</span>
+            </Button>
         </div>
     );
 }

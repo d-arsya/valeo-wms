@@ -32,7 +32,7 @@ export default function LabelShow({ sparepart, qrCodeSvg }: LabelShowProps) {
 
     const location = sparepart.bin && sparepart.bin.rack 
         ? `${sparepart.bin.rack.code} - ${sparepart.bin.code}`
-        : 'Unknown Location';
+        : 'Lokasi Tidak Diketahui';
 
     return (
         <>

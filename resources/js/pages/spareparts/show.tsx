@@ -12,7 +12,7 @@ import type { ActivityLog, Sparepart } from '@/types';
 import type { User } from '@/types/auth';
 
 type SparepartDetail = Sparepart & {
-    activityLogs: Array<ActivityLog & { user?: User | null }>;
+    activity_logs: Array<ActivityLog & { user?: User | null }>;
 };
 
 interface Props {
@@ -28,7 +28,7 @@ function renderActivityBadge(type: ActivityLog['type']) {
 }
 
 export default function Show({ sparepart }: Props) {
-    const activityLogs = sparepart.activityLogs ?? [];
+    const activity_logs = sparepart.activity_logs ?? [];
 
     function handleDelete() {
         if (!window.confirm(`Hapus sparepart ${sparepart.material_number}?`)) {
@@ -91,7 +91,7 @@ export default function Show({ sparepart }: Props) {
                         <Button asChild >
                             <Link href={spareparts.edit(sparepart.id)}>
                                 <Edit3 className="size-4" />
-                                Edit sparepart
+                                Edit Sparepart
                             </Link>
                         </Button>
                         <Button variant="destructive" onClick={handleDelete}>
@@ -114,14 +114,14 @@ export default function Show({ sparepart }: Props) {
                             <DetailItem label="Category" value={sparepart.category?.name ?? '-'} />
                             <DetailItem label="Location" value={getBinLabel(sparepart)} />
                             <DetailItem label="Rack / Bin" value={`${sparepart.bin?.rack?.code ?? '-'} / ${sparepart.bin?.code ?? '-'}`} />
-                            <DetailItem label="Safety stock" value={String(sparepart.safety_stock)} />
-                            <DetailItem label="Actual stock" value={String(sparepart.actual_stock)} emphasize />
-                            <DetailItem label="Last PO" value={sparepart.last_po_number ?? '-'} />
-                            <DetailItem label="Last supplier" value={sparepart.last_supplier ?? '-'} />
-                            <DetailItem label="Last GR date" value={formatDate(sparepart.last_gr_date)} />
-                            <DetailItem label="Price per unit" value={formatCurrency(sparepart.price_per_unit)} />
-                            <DetailItem label="QR Code" value={sparepart.qr_code_path ?? '-'} />
-                            <DetailItem label="Dibuat" value={formatDate(sparepart.created_at)} />
+                            <DetailItem label="Safety Stock" value={String(sparepart.safety_stock)} />
+                            <DetailItem label="Actual Stock" value={String(sparepart.actual_stock)} emphasize />
+                            <DetailItem label="Last PO Number" value={sparepart.last_po_number ?? '-'} />
+                            <DetailItem label="Last Supplier" value={sparepart.last_supplier ?? '-'} />
+                            <DetailItem label="Last GR Date" value={formatDate(sparepart.last_gr_date)} />
+                            <DetailItem label="Price per Unit" value={formatCurrency(sparepart.price_per_unit)} />
+                            <DetailItem label="QR Code Path" value={sparepart.qr_code_path ?? '-'} />
+                            <DetailItem label="Created At" value={formatDate(sparepart.created_at)} />
                         </CardContent>
                     </Card>
 
@@ -143,11 +143,11 @@ export default function Show({ sparepart }: Props) {
 
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="rounded-xl border border-border/60 p-4">
-                                    <p className="text-sm text-muted-foreground">Actual stock</p>
+                                    <p className="text-sm text-muted-foreground">Stok saat ini</p>
                                     <p className="mt-1 text-2xl font-semibold tabular-nums">{sparepart.actual_stock}</p>
                                 </div>
                                 <div className="rounded-xl border border-border/60 p-4">
-                                    <p className="text-sm text-muted-foreground">Safety stock</p>
+                                    <p className="text-sm text-muted-foreground">Stok pengaman</p>
                                     <p className="mt-1 text-2xl font-semibold tabular-nums">{sparepart.safety_stock}</p>
                                 </div>
                             </div>
@@ -164,21 +164,21 @@ export default function Show({ sparepart }: Props) {
                         <CardTitle className="text-base">Riwayat aktivitas</CardTitle>
                     </CardHeader>
                     <CardContent className="p-0">
-                        {activityLogs.length > 0 ? (
+                        {activity_logs.length > 0 ? (
                             <div className="overflow-x-auto">
                                 <table className="min-w-full border-collapse text-sm">
                                     <thead className="bg-muted/30 text-left text-muted-foreground">
                                         <tr>
                                             <th className="px-6 py-4 font-medium">Control ID</th>
                                             <th className="px-6 py-4 font-medium">Type</th>
-                                            <th className="px-6 py-4 font-medium">Qty</th>
-                                            <th className="px-6 py-4 font-medium">User</th>
-                                            <th className="px-6 py-4 font-medium">Performed at</th>
+                                            <th className="px-6 py-4 font-medium">Quantity</th>
+                                            <th className="px-6 py-4 font-medium">Operator</th>
+                                            <th className="px-6 py-4 font-medium">Performed At</th>
                                             <th className="px-6 py-4 font-medium">Remarks</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {activityLogs.map((log, index) => (
+                                        {activity_logs.map((log, index) => (
                                             <tr key={log.id} className={index % 2 === 1 ? 'bg-muted/10' : ''}>
                                                 <td className="px-6 py-4 align-top font-medium">{log.control_id}</td>
                                                 <td className="px-6 py-4 align-top">{renderActivityBadge(log.type)}</td>
