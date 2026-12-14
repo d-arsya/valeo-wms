@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\BomController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MaterialRequestController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\QrCodePrintController;
 use App\Http\Controllers\RackController;
@@ -67,6 +69,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/out/{sparepart}', [StockController::class, 'out'])
             ->middleware('throttle:stock-transactions')
             ->name('out');
+    });
+
+    // Material Request Queue (from PM & Downtime)
+    Route::get('material-requests', [MaterialRequestController::class, 'index'])->name('material-requests.index');
+    Route::middleware('admin')->group(function () {
+        Route::post('material-requests/{materialRequest}/approve', [MaterialRequestController::class, 'approve'])->name('material-requests.approve');
+        Route::post('material-requests/{materialRequest}/reject', [MaterialRequestController::class, 'reject'])->name('material-requests.reject');
+
+        // BOM Sparepart per Mesin
+        Route::get('bom', [BomController::class, 'index'])->name('bom.index');
+        Route::post('bom/{machine}/spareparts', [BomController::class, 'store'])->name('bom.store');
+        Route::delete('bom/{machine}/spareparts/{sparepart}', [BomController::class, 'destroy'])->name('bom.destroy');
     });
 
     // Reports (All authenticated users)

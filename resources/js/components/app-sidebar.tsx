@@ -1,6 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    ArrowLeftRight,
     BarChart3,
+    ClipboardList,
+    Cpu,
     Printer,
     QrCode,
     ScanLine,
@@ -36,6 +39,16 @@ const mainNavItems: NavItem[] = [
         title: 'Spareparts',
         href: '/spareparts',
         icon: Warehouse,
+    },
+    {
+        title: 'Material Requests',
+        href: '/material-requests',
+        icon: ClipboardList,
+    },
+    {
+        title: 'BOM Mesin',
+        href: '/bom',
+        icon: Cpu,
     },
     {
         title: 'Masterdata',
@@ -82,11 +95,15 @@ const mainNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
+    const pageProps = usePage().props as {
+        auth: { user?: { role?: string } };
+        manusync?: { portal_url?: string; pending_mr_count?: number };
+    };
+    const { auth, manusync } = pageProps;
     const isAdmin = auth.user?.role === 'admin';
 
     const filteredNavItems = mainNavItems.filter((item) => {
-        if (item.href === '/users') {
+        if (item.href === '/users' || item.href === '/bom') {
             return isAdmin;
         }
 
@@ -120,6 +137,16 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton asChild tooltip="Kembali ke ManuSync Portal">
+                            <a href={manusync?.portal_url ?? 'http://portal.manusync.localhost:8080/dashboard'}>
+                                <ArrowLeftRight className="size-4" />
+                                <span>ManuSync Portal</span>
+                            </a>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

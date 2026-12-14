@@ -20,7 +20,7 @@ class StockOutAction
 
             if ($data['quantity'] > $lockedSparepart->actual_stock) {
                 throw ValidationException::withMessages([
-                    'quantity' => "The quantity exceeds the current actual stock ({$lockedSparepart->actual_stock}).",
+                    'quantity' => "Stok {$lockedSparepart->part_name} tidak mencukupi (tersedia: {$lockedSparepart->actual_stock}, diminta: {$data['quantity']}).",
                 ]);
             }
 
@@ -31,8 +31,11 @@ class StockOutAction
             ActivityLog::create([
                 'sparepart_id' => $lockedSparepart->id,
                 'user_id' => $userId,
+                'line_id' => $data['line_id'] ?? null,
+                'material_request_id' => $data['material_request_id'] ?? null,
                 'type' => 'OUT',
                 'quantity' => $data['quantity'],
+                'price_per_unit' => $data['price_per_unit'] ?? $lockedSparepart->price_per_unit,
                 'remarks' => $data['remarks'] ?? null,
             ]);
         });

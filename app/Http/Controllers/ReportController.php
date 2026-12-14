@@ -4,50 +4,52 @@ namespace App\Http\Controllers;
 
 use App\Exports\ActivityLogControlExport;
 use App\Models\ActivityLog;
+use App\Models\Line;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class ReportController extends Controller
 {
-    /**
-     * Display the reports index page.
-     */
-    public function index(Request $request)
-    {
-        $filters = $request->only(['from', 'to', 'type', 'search', 'control_id']);
-        $dir     = $request->input('dir') === 'asc' ? 'asc' : 'desc';
+  /**
+   * Display the reports index page.
+   */
+  public function index(Request $request)
+  {
+    $filters = $request->only(['from', 'to', 'type', 'search', 'control_id', 'line_id']);
+    $dir = $request->input('dir') === 'asc' ? 'asc' : 'desc';
 
-        $logs = ActivityLog::with(['sparepart', 'user'])
-            ->filter($filters)
-            ->orderBy('performed_at', $dir)
-            ->paginate(10)
-            ->withQueryString();
+    $logs = ActivityLog::with(['sparepart', 'user', 'line'])
+      ->filter($filters)
+      ->orderBy('performed_at', $dir)
+      ->paginate(10)
+      ->withQueryString();
 
-        return Inertia::render('reports/Index', [
-            'logs'    => $logs,
-            'filters' => $filters,
-            'dir'     => $dir,
-        ]);
-    }
+    return Inertia::render('reports/Index', [
+      'logs' => $logs,
+      'filters' => $filters,
+      'dir' => $dir,
+      'lines' => Line::orderBy('name')->get(['id', 'name']),
+    ]);
+  }
 
-    /**
-     * Export filtered reports to Excel (.xls) - native HTML table format.
-     * Works 100% with Microsoft Excel, LibreOffice Calc and Google Sheets.
-     * No extra library required (no PhpSpreadsheet / Maatwebsite needed).
-     */
-    public function exportExcel(Request $request)
-    {
-        $filters = $request->only(['from', 'to', 'type', 'search', 'control_id']);
+  /**
+   * Export filtered reports to Excel (.xls) - native HTML table format.
+   * Works 100% with Microsoft Excel, LibreOffice Calc and Google Sheets.
+   * No extra library required (no PhpSpreadsheet / Maatwebsite needed).
+   */
+  public function exportExcel(Request $request)
+  {
+    $filters = $request->only(['from', 'to', 'type', 'search', 'control_id', 'line_id']);
 
-        $logs = ActivityLog::with(['sparepart', 'user'])
-            ->filter($filters)
-            ->orderBy('performed_at', 'desc')
-            ->get();
+    $logs = ActivityLog::with(['sparepart', 'user', 'line'])
+      ->filter($filters)
+      ->orderBy('performed_at', 'desc')
+      ->get();
 
-        $filename = 'WMS_Activity_Report_'.now()->format('Ymd_His').'.xls';
+    $filename = 'WMS_Activity_Report_' . now()->format('Ymd_His') . '.xls';
 
-        // Build metadata lines for HTML → XLS
-        $html = '<!DOCTYPE html>
+    // Build metadata lines for HTML → XLS
+    $html = '<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -81,11 +83,11 @@ class ReportController extends Controller
 </head>
 <body>
   <p class="header-title">Valeo WMS — Activity Report</p>
-  <p class="header-sub">Generated: '.now()->format('d M Y H:i:s').'
-  '.($filters['from'] ?? false ? ' | From: '.$filters['from'] : '').'
-  '.($filters['to'] ?? false ? ' | To: '.$filters['to'] : '').'
-  '.($filters['type'] ?? false && $filters['type'] !== 'all' ? ' | Type: '.strtoupper($filters['type']) : '').'
-  '.($filters['search'] ?? false ? ' | Search: "'.e($filters['search']).'"' : '').'
+  <p class="header-sub">Generated: ' . now()->format('d M Y H:i:s') . '
+  ' . ($filters['from'] ?? false ? ' | From: ' . $filters['from'] : '') . '
+  ' . ($filters['to'] ?? false ? ' | To: ' . $filters['to'] : '') . '
+  ' . ($filters['type'] ?? false && $filters['type'] !== 'all' ? ' | Type: ' . strtoupper($filters['type']) : '') . '
+  ' . ($filters['search'] ?? false ? ' | Search: "' . e($filters['search']) . '"' : '') . '
   </p>
   <table>
     <thead>
@@ -106,35 +108,35 @@ class ReportController extends Controller
     </thead>
     <tbody>';
 
-        if ($logs->count() === 0) {
-            $html .= '<tr><td colspan="12" style="text-align:center;color:#6B7280;padding:20px;">No data found for the selected filters.</td></tr>';
+    if ($logs->count() === 0) {
+      $html .= '<tr><td colspan="12" style="text-align:center;color:#6B7280;padding:20px;">No data found for the selected filters.</td></tr>';
+    } else {
+      foreach ($logs as $idx => $log) {
+        $row = $idx + 1;
+        $sparepart = $log->sparepart;
+        $user = $log->user;
+        $date = $log->performed_at ? date('d M Y H:i:s', strtotime($log->performed_at)) : '-';
+        $typeClass = $log->type === 'IN' ? 'status-in' : 'status-out';
+        $typeLabel = $log->type === 'IN' ? 'STOCK IN' : 'STOCK OUT';
+        $qtyPrefix = $log->type === 'IN' ? '+' : '-';
+        $matNo = e($sparepart?->material_number ?? '-');
+        $partName = e($sparepart?->part_name ?? '-');
+        $controlId = e($log->control_id ?? '-');
+        $operator = e($user?->name ?? '-');
+        $brand = e($sparepart?->brand?->name ?? '-');
+        $category = e($sparepart?->category?->name ?? '-');
+        $bin = '';
+        if ($sparepart && $sparepart->bin) {
+          $rackCode = $sparepart->bin->rack?->code ?? '-';
+          $binCode = $sparepart->bin->code ?? '-';
+          $bin = e("{$rackCode} / {$binCode}");
         } else {
-            foreach ($logs as $idx => $log) {
-                $row = $idx + 1;
-                $sparepart = $log->sparepart;
-                $user = $log->user;
-                $date = $log->performed_at ? date('d M Y H:i:s', strtotime($log->performed_at)) : '-';
-                $typeClass = $log->type === 'IN' ? 'status-in' : 'status-out';
-                $typeLabel = $log->type === 'IN' ? 'STOCK IN' : 'STOCK OUT';
-                $qtyPrefix = $log->type === 'IN' ? '+' : '-';
-                $matNo = e($sparepart?->material_number ?? '-');
-                $partName = e($sparepart?->part_name ?? '-');
-                $controlId = e($log->control_id ?? '-');
-                $operator = e($user?->name ?? '-');
-                $brand = e($sparepart?->brand?->name ?? '-');
-                $category = e($sparepart?->category?->name ?? '-');
-                $bin = '';
-                if ($sparepart && $sparepart->bin) {
-                    $rackCode = $sparepart->bin->rack?->code ?? '-';
-                    $binCode = $sparepart->bin->code ?? '-';
-                    $bin = e("{$rackCode} / {$binCode}");
-                } else {
-                    $bin = '-';
-                }
-                $remarks = e($log->remarks ?? '');
-                $qty = (int) $log->quantity;
+          $bin = '-';
+        }
+        $remarks = e($log->remarks ?? '');
+        $qty = (int) $log->quantity;
 
-                $html .= "
+        $html .= "
       <tr>
         <td>{$row}</td>
         <td>{$date}</td>
@@ -149,46 +151,46 @@ class ReportController extends Controller
         <td>{$bin}</td>
         <td>{$remarks}</td>
       </tr>";
-            }
-        }
+      }
+    }
 
-        $html .= '
+    $html .= '
     </tbody>
   </table>
   <p style="color:#6B7280;font-size:9pt;margin-top:24px;">
-    Total rows: '.$logs->count().' &nbsp; | &nbsp; Valeo WMS System
+    Total rows: ' . $logs->count() . ' &nbsp; | &nbsp; Valeo WMS System
   </p>
 </body>
 </html>';
 
-        return response()->streamDownload(function () use ($html) {
-            echo $html;
-        }, $filename, [
-            'Content-Type' => 'application/vnd.ms-excel; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ]);
+    return response()->streamDownload(function () use ($html) {
+      echo $html;
+    }, $filename, [
+      'Content-Type' => 'application/vnd.ms-excel; charset=utf-8',
+      'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+      'Pragma' => 'no-cache',
+      'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+      'Expires' => '0',
+    ]);
+  }
+
+  /**
+   * Export IN or OUT Control report to .xlsx (Admin only).
+   * Streams directly to client device, no server storage.
+   */
+  public function exportControl(Request $request)
+  {
+    if (!$request->user()?->isAdmin()) {
+      abort(403, 'Only admin can export control reports.');
     }
 
-    /**
-     * Export IN or OUT Control report to .xlsx (Admin only).
-     * Streams directly to client device, no server storage.
-     */
-    public function exportControl(Request $request)
-    {
-        if (! $request->user()?->isAdmin()) {
-            abort(403, 'Only admin can export control reports.');
-        }
+    $type = strtoupper($request->input('type', 'OUT'));
+    $docNo = $request->input('doc_no');
+    $revision = $request->input('revision');
+    $from = $request->input('from');
+    $to = $request->input('to');
+    $search = $request->input('search');
 
-        $type = strtoupper($request->input('type', 'OUT'));
-        $docNo = $request->input('doc_no');
-        $revision = $request->input('revision');
-        $from = $request->input('from');
-        $to = $request->input('to');
-        $search = $request->input('search');
-
-        return ActivityLogControlExport::download($type, $docNo, $revision, $from, $to, $search);
-    }
+    return ActivityLogControlExport::download($type, $docNo, $revision, $from, $to, $search);
+  }
 }

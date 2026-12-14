@@ -37,11 +37,13 @@ interface ReportsProps {
         type?: string;
         search?: string;
         control_id?: string;
+        line_id?: string;
     };
     dir: 'asc' | 'desc';
+    lines?: { id: number; name: string }[];
 }
 
-export default function ReportsIndex({ logs, filters, dir }: ReportsProps) {
+export default function ReportsIndex({ logs, filters, dir, lines = [] }: ReportsProps) {
     const { auth } = usePage().props;
     const isAdmin = auth.user?.role === 'admin';
 
@@ -50,10 +52,11 @@ export default function ReportsIndex({ logs, filters, dir }: ReportsProps) {
         to: filters.to || '',
         type: filters.type || 'all',
         search: filters.search || '',
+        line_id: filters.line_id || 'all',
     });
 
     const hasFilters = Boolean(
-        data.from || data.to || data.type !== 'all' || data.search
+        data.from || data.to || data.type !== 'all' || data.search || data.line_id !== 'all'
     );
 
     // Export Control Dialog States (Admin only)
@@ -72,6 +75,7 @@ export default function ReportsIndex({ logs, filters, dir }: ReportsProps) {
                 to: data.to,
                 type: data.type,
                 search: data.search,
+                line_id: data.line_id !== 'all' ? data.line_id : undefined,
                 ...(dir !== 'desc' ? { dir } : {}),
             },
             { preserveState: true, preserveScroll: true, replace: true },
@@ -177,6 +181,41 @@ export default function ReportsIndex({ logs, filters, dir }: ReportsProps) {
                             dir={dir}
                             onDirChange={handleDirChange}
                         />
+                        {lines.length > 0 && (
+                            <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-4">
+                                <Label className="text-xs font-medium text-muted-foreground">Filter Penggunaan per Line Produksi:</Label>
+                                <Select
+                                    value={data.line_id}
+                                    onValueChange={(val) => {
+                                        setData('line_id', val);
+                                        router.get(
+                                            reports.index().url,
+                                            {
+                                                from: data.from,
+                                                to: data.to,
+                                                type: data.type,
+                                                search: data.search,
+                                                line_id: val !== 'all' ? val : undefined,
+                                                ...(dir !== 'desc' ? { dir } : {}),
+                                            },
+                                            { preserveState: true, preserveScroll: true, replace: true },
+                                        );
+                                    }}
+                                >
+                                    <SelectTrigger className="w-60">
+                                        <SelectValue placeholder="Semua Line Produksi" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">Semua Line Produksi</SelectItem>
+                                        {lines.map((l) => (
+                                            <SelectItem key={l.id} value={String(l.id)}>
+                                                {l.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        )}
                     </CardContent>
 
                     <CardContent className="p-0">

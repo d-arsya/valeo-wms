@@ -41,6 +41,13 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'manusync' => [
+                'portal_url' => env('PORTAL_URL', 'http://portal.manusync.localhost:8080'),
+                'pm_url' => env('PM_URL', 'http://pm.manusync.localhost:8080'),
+                'pending_mr_count' => $request->user()
+                    ? \App\Models\MaterialRequest::where('status', \App\Models\MaterialRequest::STATUS_PENDING)->count()
+                    : 0,
+            ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error'   => fn () => $request->session()->get('error'),

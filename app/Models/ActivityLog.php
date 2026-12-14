@@ -17,6 +17,8 @@ class ActivityLog extends Model
     protected $fillable = [
         'sparepart_id',
         'user_id',
+        'line_id',
+        'material_request_id',
         'control_id',
         'type',
         'quantity',
@@ -37,15 +39,22 @@ class ActivityLog extends Model
         return $this->belongsTo(Sparepart::class);
     }
 
-    /**
-     * The "booted" method of the model.
-     */
+    public function line()
+    {
+        return $this->belongsTo(Line::class);
+    }
+
+    public function materialRequest()
+    {
+        return $this->belongsTo(MaterialRequest::class);
+    }
+
     protected static function booted()
     {
         static::creating(function ($activityLog) {
             if (empty($activityLog->control_id)) {
                 do {
-                    $candidate = 'CTL-'.strtoupper(Str::random(8));
+                    $candidate = 'CTL-' . strtoupper(Str::random(8));
                 } while (static::where('control_id', $candidate)->exists());
 
                 $activityLog->control_id = $candidate;
@@ -57,9 +66,6 @@ class ActivityLog extends Model
         });
     }
 
-    /**
-     * Scope a query to filter activity logs.
-     */
     public function scopeFilter($query, array $filters)
     {
         $query->when($filters['from'] ?? null, function ($query, $from) {
@@ -69,6 +75,10 @@ class ActivityLog extends Model
         })->when($filters['type'] ?? null, function ($query, $type) {
             if ($type !== 'all') {
                 $query->where('type', $type);
+            }
+        })->when($filters['line_id'] ?? null, function ($query, $lineId) {
+            if ($lineId !== 'all') {
+                $query->where('line_id', $lineId);
             }
         })->when($filters['control_id'] ?? null, function ($query, $controlId) {
             $query->where('control_id', 'like', "%{$controlId}%");
